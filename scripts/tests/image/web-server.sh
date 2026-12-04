@@ -24,6 +24,16 @@ test_never_runs_uploaded_phar_through_path_info() {
     esac
 }
 
+# Paths below the health check must not reach PHP, or any PHP file in the container runs
+# by its absolute path without the document root's access rules (GHSA-rvhf-q83r-h97r).
+test_healthcheck_never_runs_php_by_path() {
+    local path="/healthcheck${web_root}/index.php" body
+    body=$(curl --silent --max-time 5 "http://127.0.0.1:${host_port}${path}" || true)
+    case "$body" in
+        *"serversideup-php-ok"*) fail "${path} ran ${web_root}/index.php" ;;
+    esac
+}
+
 # Prints the Location header of a GET request, without the trailing CR.
 location_header() {
     curl --silent --max-time 5 --output /dev/null --dump-header - "http://127.0.0.1:${host_port}$1" \
