@@ -27,6 +27,7 @@ Naming: container helpers are `docker-php-serversideup-*`, health checks are `he
 ## PHP versions and releases
 
 - **Release candidates** (`8.6-rc`) resolve through `scripts/get-php-release-candidate.sh` and ship with the weekly rebuild or a release, never the hourly check, which looks only for stable patches. When php.net lists no RC, the run skips it with a warning. Remove the `-rc` minor once the final release is out.
+- **Before publishing a release for new PHP patches**, run `scripts/check-php-release.sh <patch> ...` until it prints READY. php.net's downloads page updates before the feeds and files a build reads, and release tags are immutable.
 - **When docker-library changes or drops a version**, set `php_base_overrides` or `docker_library_ref` on that minor in the base config. Its comments show the current uses.
 
 ## Adding an environment variable
