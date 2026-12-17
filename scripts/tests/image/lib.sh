@@ -98,10 +98,11 @@ expect_body() {
 }
 
 # Uploaded PHP files under /storage must never run, including through PATH_INFO
-# (/storage/file.php/anything), which Apache and FrankenPHP would otherwise execute.
+# (/storage/file.php/anything), which Apache and FrankenPHP would otherwise execute, and with
+# an upper-case extension, which FrankenPHP runs because Caddy matches paths without case.
 expect_storage_blocked() {
     local path response
-    for path in /storage/uploaded.php /storage/uploaded.php/anything; do
+    for path in /storage/uploaded.php /storage/uploaded.php/anything /storage/capital.PHP /storage/capital.PHP/anything; do
         response=$(curl --silent --max-time 5 --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:${host_port}${path}" || true)
         [ "$response" = "403" ] || fail "Expected ${path} to return 403, got ${response:-<empty>}"
     done
