@@ -12,6 +12,10 @@ dependencies:
   # out, so it is downloaded separately. Check it when bumping phpredis:
   # gh api repos/phpredis/phpredis/contents/liblzf?ref=<version> --jq .sha
   PHPREDIS_LIBLZF_REF: fb25820c3c0aeafd127956ae6c115063b47e459a
+  # The pear/pearweb_phars commit PEAR is installed from when the PHP base has no PEAR
+  # (PHP 8.6 and later). pear.php.net served an empty install-pear-nozlib.phar on 2026-12-17,
+  # which failed every 8.6 build. Check it when bumping: gh api repos/pear/pearweb_phars/commits/master --jq .sha
+  PEAR_INSTALLER_REF: 72aa5f771f56aaf826641b21159453f993e44450
   # renovate: datasource=github-releases depName=mlocati/docker-php-extension-installer
   PHP_EXT_INSTALLER_VERSION: 2.12.6
   # renovate: datasource=github-releases depName=just-containers/s6-overlay versioning=loose

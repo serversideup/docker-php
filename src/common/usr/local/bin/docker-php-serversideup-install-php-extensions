@@ -13,6 +13,10 @@ set -e
 # args from scripts/conf/php-versions-base-config.yml), redis is built from its GitHub
 # source instead of PECL, so a PECL outage cannot block a release. An override such as
 # "redis=phpredis/phpredis@develop" builds that branch, tag, or commit the same way.
+#
+# When the PHP base has no PEAR (PHP 8.6 and later) and PEAR_INSTALLER_REF is set, PEAR is
+# installed from that commit of github.com/pear/pearweb_phars first. Otherwise
+# install-php-extensions downloads it from pear.php.net, which has served an empty file.
 
 script_name="docker-php-serversideup-install-php-extensions"
 
@@ -40,6 +44,18 @@ download_phpredis_source() {
     rm -f /tmp/phpredis.tar.gz /tmp/liblzf.tar.gz
 }
 
+install_pear() {
+    pear_prefix="$(php-config --prefix)"
+    docker-php-serversideup-download "https://raw.githubusercontent.com/pear/pearweb_phars/$PEAR_INSTALLER_REF/install-pear-nozlib.phar" /tmp/install-pear-nozlib.phar
+    php -n -dshort_open_tag=0 -dopen_basedir= -derror_reporting=1803 -dmemory_limit=-1 \
+        /tmp/install-pear-nozlib.phar -d "$pear_prefix/lib/php" -b "$pear_prefix/bin"
+    rm -f /tmp/install-pear-nozlib.phar
+    if ! command -v pecl > /dev/null; then
+        echo "🛑 ERROR ($script_name): PEAR did not install from pear/pearweb_phars@$PEAR_INSTALLER_REF." >&2
+        exit 1
+    fi
+}
+
 resolve_extension_source() {
     resolved_extension="$1"
     for override in $overrides; do
@@ -65,6 +81,10 @@ resolve_extension_source() {
 ############
 # Main
 ############
+if ! command -v pecl > /dev/null && [ -n "${PEAR_INSTALLER_REF:-}" ]; then
+    install_pear
+fi
+
 resolved_extensions=""
 for extension in $extensions; do
     resolved_extensions="$resolved_extensions $(resolve_extension_source "$extension")"
